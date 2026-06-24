@@ -1,6 +1,7 @@
 import sys
 import os
 from PyQt5.QtWidgets import QApplication
+from PyQt5.QtGui import QIcon
 from ui_main import OrcamentoApp
 
 def main():
@@ -12,6 +13,17 @@ def main():
     
     # Cria aplicação
     app = QApplication(sys.argv)
+    
+    # ====================================================
+    # DEFINE O ÍCONE DA APLICAÇÃO
+    # ====================================================
+    # Tenta carregar o ícone
+    if os.path.exists("icone.ico"):
+        app.setWindowIcon(QIcon("icone.ico"))
+    elif os.path.exists("icone.png"):
+        app.setWindowIcon(QIcon("icone.png"))
+    elif os.path.exists("logo_empresa.ico"):
+        app.setWindowIcon(QIcon("logo_empresa.ico"))
     
     # Configura estilo
     app.setStyle('Fusion')

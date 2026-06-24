@@ -1,3 +1,4 @@
+from datetime import datetime
 import sys
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                              QHBoxLayout, QTabWidget, QGroupBox, QLabel, 
@@ -481,15 +482,13 @@ class OrcamentoApp(QMainWindow):
         # Botões de exportação
         grupo_export = QGroupBox("Exportar Orçamento")
         layout_export = QHBoxLayout()
-        
-        btn_export_excel = QPushButton("Exportar para Excel")
-        btn_export_excel.clicked.connect(self.exportar_excel)
-        
+
         btn_export_pdf = QPushButton("Exportar para PDF") 
         btn_export_pdf.clicked.connect(self.exportar_pdf)
-        
-        layout_export.addWidget(btn_export_excel)
+        btn_export_pdf.setStyleSheet("QPushButton { background-color: #2196F3; color: white; font-weight: bold; }")
+
         layout_export.addWidget(btn_export_pdf)
+        layout_export.addStretch()  # Adiciona espaço extra para alinhar à esquerda
         grupo_export.setLayout(layout_export)
         layout.addWidget(grupo_export)
         
@@ -711,16 +710,55 @@ class OrcamentoApp(QMainWindow):
             QMessageBox.critical(self, "Erro", f"Erro ao exportar para Excel: {str(e)}")
             
     def exportar_pdf(self):
+        """Exporta o orçamento para PDF com diálogo para salvar"""
         try:
             from export_manager import ExportManager
+            from PyQt5.QtWidgets import QFileDialog
+            from datetime import datetime
+            
+            # Verifica se há dados para exportar
+            if not self.calculator or not self.calculator.results:
+                QMessageBox.warning(self, "Aviso", "Nenhum orçamento calculado para exportar.")
+                return
+            
+            # Pede ao usuário onde salvar o arquivo
+            data_hora = datetime.now().strftime('%Y%m%d_%H%M%S')
+            nome_padrao = f"orcamento_{data_hora}.pdf"
+            
+            arquivo, _ = QFileDialog.getSaveFileName(
+                self,
+                "Salvar Orçamento em PDF",
+                nome_padrao,
+                "PDF Files (*.pdf)"
+            )
+            
+            if not arquivo:
+                return  # Usuário cancelou
+            
+            # Se o arquivo não tiver extensão .pdf, adiciona
+            if not arquivo.lower().endswith('.pdf'):
+                arquivo += '.pdf'
+            
             exporter = ExportManager(self.calculator)
-            success = exporter.export_to_pdf("orcamento_exportado.pdf")
+            success = exporter.export_to_pdf(arquivo)
+            
             if success:
-                QMessageBox.information(self, "Sucesso", "Orçamento exportado para PDF com sucesso!")
+                QMessageBox.information(
+                    self, 
+                    "Sucesso", 
+                    f"Orçamento exportado para PDF com sucesso!\n\nArquivo salvo em:\n{arquivo}"
+                )
             else:
-                QMessageBox.warning(self, "Aviso", "Erro ao exportar para PDF.")
+                QMessageBox.warning(
+                    self, 
+                    "Aviso", 
+                    "Erro ao exportar para PDF.\nVerifique se o arquivo não está aberto e tente novamente."
+                )
+                
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao exportar para PDF: {str(e)}")
+            QMessageBox.critical(self, "Erro", f"Erro ao exportar para PDF:\n{str(e)}")
+            import traceback
+            traceback.print_exc()
             
     def limpar_campos(self):
         """Limpa todos os campos de entrada"""

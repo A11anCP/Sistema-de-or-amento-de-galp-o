@@ -1,201 +1,199 @@
-import pandas as pd
 from fpdf import FPDF
-import openpyxl
+import os
 from datetime import datetime
+import unicodedata
 
 class ExportManager:
     def __init__(self, calculator):
         self.calculator = calculator
         
     def format_currency(self, value):
-        """Formata valor para o padrão brasileiro R$ 10.000,00"""
         try:
             return f"R$ {float(value):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
         except (ValueError, TypeError):
             return "R$ 0,00"
-        
-    def export_to_excel(self, filename):
-        """Exporta o orçamento para Excel"""
-        try:
-            writer = pd.ExcelWriter(filename, engine='openpyxl')
-            
-            # Cria planilha resumida
-            dados_resumo = self._prepare_resumo_data()
-            df_resumo = pd.DataFrame(dados_resumo)
-            df_resumo.to_excel(writer, sheet_name='ORÇAMENTO RESUMO', index=False)
-            
-            # Cria planilha detalhada
-            dados_detalhados = self._prepare_detalhado_data()
-            df_detalhado = pd.DataFrame(dados_detalhados)
-            df_detalhado.to_excel(writer, sheet_name='DETALHAMENTO', index=False)
-            
-            # Cria planilha de frete
-            dados_frete = self._prepare_frete_data()
-            df_frete = pd.DataFrame(dados_frete)
-            df_frete.to_excel(writer, sheet_name='FRETE', index=False)
-            
-            # Cria planilha de materiais
-            dados_materiais = self._prepare_materiais_data()
-            df_materiais = pd.DataFrame(dados_materiais)
-            df_materiais.to_excel(writer, sheet_name='MATERIAIS', index=False)
-            
-            writer.close()
-            return True
-        except Exception as e:
-            print(f"Erro ao exportar para Excel: {e}")
-            return False
+    
+    def _remover_acentos(self, texto):
+        if isinstance(texto, str):
+            texto = unicodedata.normalize('NFKD', texto).encode('ASCII', 'ignore').decode('ASCII')
+        return texto
         
     def export_to_pdf(self, filename):
-        """Exporta o orçamento para PDF"""
         try:
+            # GARANTE QUE O DIRETÓRIO EXISTE
+            diretorio = os.path.dirname(filename)
+            if diretorio and not os.path.exists(diretorio):
+                os.makedirs(diretorio)
+            
+            # SE O ARQUIVO EXISTIR, TENTA APAGAR
+            if os.path.exists(filename):
+                try:
+                    os.remove(filename)
+                    print(f"Arquivo antigo removido: {filename}")
+                except PermissionError:
+                    base, ext = os.path.splitext(filename)
+                    filename = f"{base}_novo{ext}"
+                    print(f"Usando nome alternativo: {filename}")
+            
             pdf = FPDF()
             pdf.add_page()
             
-            # Configurações
+            # ====================================================
+            # ADICIONA A LOGO DA EMPRESA (Canto superior direito)
+            # ====================================================
+            # Tenta encontrar a logo em diferentes locais
+            logo_paths = [
+                "logo_empresa.png",
+                "imagens/logo_empresa.png",
+                "../logo_empresa.png",
+                os.path.join(os.path.dirname(__file__), "logo_empresa.png"),
+                os.path.join(os.path.dirname(__file__), "imagens", "logo_empresa.png"),
+            ]
+            
+            logo_encontrada = None
+            for path in logo_paths:
+                if os.path.exists(path):
+                    logo_encontrada = path
+                    break
+            
+            if logo_encontrada:
+                try:
+                    # Posiciona a logo no canto superior direito
+                    # x = 170 (direita), y = 10 (topo), largura = 30mm, altura = 30mm
+                    pdf.image(logo_encontrada, x=160, y=5, w=45)
+                    print(f"Logo carregada de: {logo_encontrada}")
+                except Exception as e:
+                    print(f"Não foi possível carregar a logo: {e}")
+            else:
+                print("Logo não encontrada. Gerando PDF sem logo.")
+            
+            # LINHA SEPARADORA APÓS O CABEÇALHO
+            pdf.ln(15)
+            
+            # TÍTULO DO ORÇAMENTO
             pdf.set_font("Arial", 'B', 16)
-            pdf.cell(0, 10, "ORÇAMENTO - GALPÃO PRÉ-MOLDADO", 0, 1, 'C')
+            pdf.cell(0, 10, self._remover_acentos("ORCAMENTO - GALPAO PRE-MOLDADO"), 0, 1, 'C')
             
             pdf.set_font("Arial", '', 12)
-            pdf.ln(5)
             
-            # Dados do cliente
+            # DADOS DO CLIENTE
             entrada = self.calculator.results['ENTRADA']
-            pdf.cell(0, 8, f"Cliente: {entrada.get('C9', '')}", 0, 1)
-            pdf.cell(0, 8, f"Telefone: {entrada.get('TELEFONE', '')}", 0, 1)
-            pdf.cell(0, 8, f"Cidade: {entrada.get('C10', '')}", 0, 1)
-            pdf.cell(0, 8, f"Data: {datetime.now().strftime('%d/%m/%Y')}", 0, 1)
+            pdf.cell(0, 8, self._remover_acentos(f"Cliente: {entrada.get('C9', '')}"), 0, 1)
+            pdf.cell(0, 8, self._remover_acentos(f"Telefone: {entrada.get('TELEFONE', '')}"), 0, 1)
+            pdf.cell(0, 8, self._remover_acentos(f"Cidade: {entrada.get('C10', '')}"), 0, 1)
+            pdf.cell(0, 8, self._remover_acentos(f"Data: {datetime.now().strftime('%d/%m/%Y %H:%M')}"), 0, 1)
             pdf.ln(5)
             
-            # Dados do galpão
-            pdf.cell(0, 8, f"Medida: {entrada.get('D2', '')}", 0, 1)
-            pdf.cell(0, 8, f"Área: {entrada.get('D3', 0):.2f} m²", 0, 1)
-            pdf.cell(0, 8, f"Telha: {entrada.get('C15', '')}", 0, 1)
-            pdf.cell(0, 8, f"Cobertura: {entrada.get('C16', '')}", 0, 1)
-            pdf.cell(0, 8, f"Com Nota: {entrada.get('COM_NOTA', 'NÃO')}", 0, 1)
+            # DADOS DO GALPAO
+            pdf.set_font("Arial", 'B', 12)
+            pdf.cell(0, 8, self._remover_acentos("DADOS DO GALPAO:"), 0, 1)
+            pdf.set_font("Arial", '', 12)
+            pdf.cell(0, 8, self._remover_acentos(f"Medida: {entrada.get('D2', '')}"), 0, 1)
+            pdf.cell(0, 8, self._remover_acentos(f"Area: {entrada.get('D3', 0):.2f} m2"), 0, 1)
+            pdf.cell(0, 8, self._remover_acentos(f"Telha: {entrada.get('C15', '')}"), 0, 1)
+            pdf.cell(0, 8, self._remover_acentos(f"Cobertura: {entrada.get('C16', '')}"), 0, 1)
+            pdf.cell(0, 8, self._remover_acentos(f"Com Nota: {entrada.get('COM_NOTA', 'NAO')}"), 0, 1)
             pdf.ln(5)
             
-            # Itens do orçamento
+            # RESUMO DO ORCAMENTO
             orcamento = self.calculator.get_orcamento_final()
             frete = self.calculator.results['FRETE']
             
-            # Título da tabela
             pdf.set_font("Arial", 'B', 14)
-            pdf.cell(0, 10, "RESUMO DO ORÇAMENTO", 0, 1, 'C')
+            pdf.cell(0, 10, self._remover_acentos("RESUMO DO ORCAMENTO"), 0, 1, 'C')
             pdf.ln(5)
             
             pdf.set_font("Arial", 'B', 12)
-            pdf.cell(120, 10, "ITEM", 1)
-            pdf.cell(60, 10, "VALOR", 1)
+            pdf.cell(120, 10, self._remover_acentos("ITEM"), 1)
+            pdf.cell(60, 10, self._remover_acentos("VALOR"), 1)
             pdf.ln()
             
             pdf.set_font("Arial", '', 11)
             itens = [
-                ("COBERTURA (Telhas, Tesouras, Terças)", orcamento.get('custo_cobertura', 0)),
-                ("ESTRUTURA (Pilares, Cálices, Vigas)", orcamento.get('custo_estrutura', 0)),
-                ("COMPLEMENTOS", orcamento.get('custo_complementos', 0)),
-                ("PROJETO", orcamento.get('custo_projeto', 0)),
-                ("FRETE", orcamento.get('frete', 0)),
-                ("CUSTO TOTAL + FRETE", orcamento.get('custo_total_com_frete', 0)),
-                ("VALOR TOTAL DO ORÇAMENTO", orcamento.get('valor_venda', 0))
+                (self._remover_acentos("COBERTURA"), orcamento.get('custo_cobertura', 0)),
+                (self._remover_acentos("ESTRUTURA"), orcamento.get('custo_estrutura', 0)),
+                (self._remover_acentos("COMPLEMENTOS"), orcamento.get('custo_complementos', 0)),
+                (self._remover_acentos("PROJETO"), orcamento.get('custo_projeto', 0)),
+                (self._remover_acentos("FRETE"), orcamento.get('frete', 0)),
+                (self._remover_acentos("CUSTO TOTAL + FRETE"), orcamento.get('custo_total_com_frete', 0)),
+                (self._remover_acentos("VALOR TOTAL DO ORCAMENTO"), orcamento.get('valor_venda', 0))
             ]
             
             for item, valor in itens:
-                pdf.cell(120, 8, item, 1)
-                
                 if "VALOR TOTAL" in item:
                     pdf.set_font("Arial", 'B', 11)
+                    pdf.cell(120, 8, item, 1)
                     pdf.cell(60, 8, self.format_currency(valor), 1)
                     pdf.set_font("Arial", '', 11)
                 else:
+                    pdf.cell(120, 8, item, 1)
                     pdf.cell(60, 8, self.format_currency(valor), 1)
                 pdf.ln()
-        
-            # Informações do frete
-            pdf.ln(8)
-            pdf.set_font("Arial", 'B', 11)
-            pdf.cell(0, 8, "INFORMAÇÕES DO FRETE:", 0, 1)
-            pdf.set_font("Arial", '', 10)
-            pdf.cell(0, 6, f"Distância: {frete.get('distancia', 0)} km | Total de viagens: {frete.get('total_viagens', 0)} | Valor por KM: R$ 2,00", 0, 1)
             
-            # Custo do concreto
-            custo_concreto_info = self.calculator.get_custo_concreto_info()
-            pdf.ln(5)
-            pdf.set_font("Arial", 'B', 11)
-            pdf.cell(0, 8, "CUSTO DO CONCRETO:", 0, 1)
-            pdf.set_font("Arial", '', 10)
-            pdf.cell(0, 6, f"Valor por m³: {self.format_currency(custo_concreto_info['custo_por_m3'])}", 0, 1)
-            
-            # Observações
+            # OBSERVAÇÕES
             pdf.ln(5)
             pdf.set_font("Arial", 'I', 10)
-            pdf.cell(0, 6, "• Margem de lucro aplicada: 100% sobre o custo total + frete", 0, 1)
+
             
             if orcamento.get('com_nota', False):
-                pdf.cell(0, 6, "• Inclui 8% para emissão de nota fiscal", 0, 1)
+                pdf.cell(0, 6, self._remover_acentos("Inclui 12,5% para emissao de nota fiscal"), 0, 1)
             
-            # Detalhamento dos complementos
-            pdf.ln(8)
-            pdf.set_font("Arial", 'B', 11)
-            pdf.cell(0, 8, "COMPLEMENTOS INCLUÍDOS:", 0, 1)
-            pdf.set_font("Arial", '', 10)
-            
-            entrada = self.calculator.results['ENTRADA']
-            complementos = [
-                f"• Fechamento: {entrada.get('C11', 'NÃO')}",
-                f"• Porta: {entrada.get('C12', 'NÃO')}",
-                f"• Janela: {entrada.get('C13', 'NÃO')}",
-                f"• Placas: {entrada.get('C14', 'NÃO')}",
-                f"• Platibanda: {entrada.get('C17', 'NÃO')}",
-                f"• Projeto: {entrada.get('C18', 'SIM')}",
-                f"• Laje: {entrada.get('C19', 'NÃO')}",
-                f"• Vigas: {entrada.get('C20', 'NÃO')}",
-                f"• Portão: {entrada.get('C21', 'NÃO')}"
-            ]
-            
-            for complemento in complementos:
-                pdf.cell(0, 6, complemento, 0, 1)
-            
-            # Condições comerciais
+            # CONDICOES COMERCIAIS
             pdf.ln(10)
             pdf.set_font("Arial", 'B', 12)
-            pdf.cell(0, 10, "CONDIÇÕES COMERCIAIS:", 0, 1)
+            pdf.cell(0, 10, self._remover_acentos("CONDICOES COMERCIAIS:"), 0, 1)
             pdf.set_font("Arial", '', 10)
             
             condicoes = [
-                "PAGAMENTO:",
-                "• 50% DE ENTRADA NA ASSINATURA DO CONTRATO;",
-                "• 25% NO INICIO DA OBRA;", 
-                "• 25% NA CONCLUSÃO DA OBRA;",
+                self._remover_acentos("PAGAMENTO:"),
+                self._remover_acentos("50% DE ENTRADA NA ASSINATURA DO CONTRATO;"),
+                self._remover_acentos("25% NO INICIO DA OBRA;"),
+                self._remover_acentos("25% NA CONCLUSAO DA OBRA;"),
                 "",
-                "PRAZO:",
-                "• 90 dias úteis após a assinatura do contrato;",
-                "• Em caso de projeto, 90 dias após a entrega do projeto;",
+                self._remover_acentos("PRAZO:"),
+                self._remover_acentos("90 dias uteis apos a assinatura do contrato;"),
+                self._remover_acentos("Em caso de projeto, 90 dias apos a entrega do projeto;"),
                 "",
-                "NÃO INCLUI:",
-                "• Sem piso, sem calha, sem fechamento e sem esquadrias;",
-                "• Agregados e cimento para fundação por conta do contratante;",
-                "• Se a fundação exceder 5 metros fica a custo do cliente;",
-                "• Projeto de fundação (se necessário)."
+                self._remover_acentos("NAO INCLUI:"),
+                self._remover_acentos("Sem piso, sem calha, sem fechamento e sem esquadrias;"),
+                self._remover_acentos("Agregados e cimento para fundacao por conta do contratante;"),
+                self._remover_acentos("Se a fundacao exceder 5 metros fica a custo do cliente;")
             ]
             
             for condicao in condicoes:
-                if condicao in ["PAGAMENTO:", "PRAZO:", "NÃO INCLUI:"]:
+                if condicao in [self._remover_acentos("PAGAMENTO:"), self._remover_acentos("PRAZO:"), self._remover_acentos("NAO INCLUI:")]:
                     pdf.set_font("Arial", 'B', 10)
                     pdf.cell(0, 6, condicao, 0, 1)
                     pdf.set_font("Arial", '', 10)
                 else:
                     pdf.cell(0, 6, condicao, 0, 1)
             
-            # Rodapé
+            # RODAPE
             pdf.ln(15)
             pdf.set_font("Arial", 'I', 8)
-            pdf.cell(0, 5, f"Orçamento gerado em {datetime.now().strftime('%d/%m/%Y às %H:%M')} - Válido por 10 dias", 0, 1, 'C')
+            pdf.cell(0, 5, self._remover_acentos(f"Orcamento gerado em {datetime.now().strftime('%d/%m/%Y as %H:%M')} - Valido por 10 dias"), 0, 1, 'C')
             
+            # SALVA O PDF
             pdf.output(filename)
+            
+            print(f"PDF salvo com sucesso em: {os.path.abspath(filename)}")
             return True
+            
         except Exception as e:
-            print(f"Erro ao exportar para PDF: {e}")
-            return False
+            print(f"ERRO AO EXPORTAR PDF: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            
+            # TENTA SALVAR EM UM LOCAL ALTERNATIVO
+            try:
+                filename_alt = f"orcamento_alternativo_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+                print(f"Tentando salvar como: {filename_alt}")
+                pdf.output(filename_alt)
+                print(f"PDF salvo como: {filename_alt}")
+                return True
+            except Exception as e2:
+                print(f"Também falhou: {e2}")
+                return False
         
     def _prepare_resumo_data(self):
         """Prepara dados para o resumo"""
