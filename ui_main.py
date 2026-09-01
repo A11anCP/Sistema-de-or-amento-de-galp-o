@@ -1,4 +1,5 @@
 from datetime import datetime
+import os
 import sys
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                              QHBoxLayout, QTabWidget, QGroupBox, QLabel, 
@@ -33,11 +34,13 @@ class OrcamentoApp(QMainWindow):
         self.tab_banco_dados = self.create_banco_dados_tab()
         self.tab_resultados = self.create_resultados_tab()
         self.tab_orcamento = self.create_orcamento_tab()
+        self.tab_historico = self.create_historico_tab()
         
         self.tabs.addTab(self.tab_entrada, "Dados de Entrada")
         self.tabs.addTab(self.tab_banco_dados, "Banco de Dados")
         self.tabs.addTab(self.tab_resultados, "Resultados Detalhados")
         self.tabs.addTab(self.tab_orcamento, "Orçamento Final")
+        self.tabs.addTab(self.tab_historico, "Histórico")
         
         self.setCentralWidget(self.tabs)
         
@@ -128,11 +131,6 @@ class OrcamentoApp(QMainWindow):
         self.combo_fechamento = QComboBox()
         self.combo_fechamento.addItems(['NÃO', 'SIM'])
         layout_espec.addWidget(self.combo_fechamento, 2, 1)
-        
-        layout_espec.addWidget(QLabel("Porta:"), 3, 0)
-        self.combo_porta = QComboBox()
-        self.combo_porta.addItems(['NÃO', 'SIM'])
-        layout_espec.addWidget(self.combo_porta, 3, 1)
         
         layout_espec.addWidget(QLabel("Janela:"), 4, 0)
         self.combo_janela = QComboBox()
@@ -231,7 +229,242 @@ class OrcamentoApp(QMainWindow):
     def toggle_grupo_portao(self, texto):
         """Mostra ou oculta o grupo de dimensões do portão"""
         self.grupo_portao.setVisible(texto == 'SIM')
+
+    def create_historico_tab(self):
+            """Cria a aba de histórico de orçamentos"""
+            widget = QWidget()
+            layout = QVBoxLayout()
+            
+            # Título
+            title = QLabel("HISTÓRICO DE ORÇAMENTOS")
+            title.setStyleSheet("font-weight: bold; font-size: 16px; color: #2E86AB;")
+            title.setAlignment(Qt.AlignCenter)
+            layout.addWidget(title)
+            
+            # Instruções
+            instrucoes = QLabel("Abaixo estão todos os orçamentos já gerados. Clique em um para visualizar ou exportar.")
+            instrucoes.setStyleSheet("color: #666; font-style: italic;")
+            instrucoes.setAlignment(Qt.AlignCenter)
+            layout.addWidget(instrucoes)
+            
+            # Botões de ação
+            grupo_botoes = QGroupBox("Ações")
+            layout_botoes = QHBoxLayout()
+            
+            btn_atualizar = QPushButton("Atualizar Lista")
+            btn_atualizar.clicked.connect(self.atualizar_historico)
+            
+            btn_visualizar = QPushButton("Visualizar Selecionado")
+            btn_visualizar.clicked.connect(self.visualizar_orcamento_historico)
+            btn_visualizar.setStyleSheet("QPushButton { background-color: #4CAF50; color: white; }")
+            
+            btn_exportar_pdf = QPushButton("Exportar PDF Selecionado")
+            btn_exportar_pdf.clicked.connect(self.exportar_pdf_historico)
+            btn_exportar_pdf.setStyleSheet("QPushButton { background-color: #2196F3; color: white; }")
+            
+            btn_excluir = QPushButton("Excluir Selecionado")
+            btn_excluir.clicked.connect(self.excluir_orcamento_historico)
+            btn_excluir.setStyleSheet("QPushButton { background-color: #f44336; color: white; }")
+            
+            layout_botoes.addWidget(btn_atualizar)
+            layout_botoes.addWidget(btn_visualizar)
+            layout_botoes.addWidget(btn_exportar_pdf)
+            layout_botoes.addWidget(btn_excluir)
+            grupo_botoes.setLayout(layout_botoes)
+            layout.addWidget(grupo_botoes)
+            
+            # Tabela de orçamentos
+            self.tabela_historico = QTableWidget()
+            self.tabela_historico.setColumnCount(5)
+            self.tabela_historico.setHorizontalHeaderLabels(["ID", "Data", "Cliente", "Valor Total", "Arquivo"])
+            
+            # Configurar tabela
+            header = self.tabela_historico.horizontalHeader()
+            header.setSectionResizeMode(0, QHeaderView.ResizeToContents)
+            header.setSectionResizeMode(1, QHeaderView.ResizeToContents)
+            header.setSectionResizeMode(2, QHeaderView.Stretch)
+            header.setSectionResizeMode(3, QHeaderView.ResizeToContents)
+            header.setSectionResizeMode(4, QHeaderView.ResizeToContents)
+            
+            self.tabela_historico.setSelectionBehavior(QTableWidget.SelectRows)
+            self.tabela_historico.setSelectionMode(QTableWidget.SingleSelection)
+            
+            layout.addWidget(self.tabela_historico)
+            
+            # Área de detalhes do orçamento selecionado
+            grupo_detalhes = QGroupBox("Detalhes do Orçamento Selecionado")
+            grupo_detalhes.setStyleSheet("QGroupBox { font-weight: bold; color: #2E86AB; }")
+            layout_detalhes = QVBoxLayout()
+            
+            self.text_detalhes = QTextEdit()
+            self.text_detalhes.setReadOnly(True)
+            self.text_detalhes.setMaximumHeight(200)
+            layout_detalhes.addWidget(self.text_detalhes)
+            
+            grupo_detalhes.setLayout(layout_detalhes)
+            layout.addWidget(grupo_detalhes)
+            
+            # Carrega o histórico ao abrir a aba
+            self.atualizar_historico()
+            
+            # Conecta o sinal de seleção da tabela
+            self.tabela_historico.itemSelectionChanged.connect(self.mostrar_detalhes_orcamento)
+            
+            widget.setLayout(layout)
+            return widget
         
+    def atualizar_historico(self):
+        """Atualiza a lista de orçamentos salvos"""
+        from historico_manager import HistoricoManager
+        self.historico_manager = HistoricoManager()
+        
+        orcamentos = self.historico_manager.listar_orcamentos()
+        
+        self.tabela_historico.setRowCount(len(orcamentos))
+        
+        for row, orcamento in enumerate(orcamentos):
+            self.tabela_historico.setItem(row, 0, QTableWidgetItem(orcamento.get('id', '')))
+            self.tabela_historico.setItem(row, 1, QTableWidgetItem(orcamento.get('data', '')))
+            self.tabela_historico.setItem(row, 2, QTableWidgetItem(orcamento.get('cliente', '')))
+            
+            valor = orcamento.get('valor_total', 0)
+            self.tabela_historico.setItem(row, 3, QTableWidgetItem(self.format_currency(valor)))
+            
+            self.tabela_historico.setItem(row, 4, QTableWidgetItem(orcamento.get('arquivo', '')))
+        
+        # Ajusta a altura das linhas
+        for row in range(self.tabela_historico.rowCount()):
+            self.tabela_historico.setRowHeight(row, 30)
+        
+        self.statusBar().showMessage(f'Carregados {len(orcamentos)} orçamentos do histórico.')
+
+    def mostrar_detalhes_orcamento(self):
+        """Mostra os detalhes do orçamento selecionado"""
+        row = self.tabela_historico.currentRow()
+        if row < 0:
+            return
+        
+        orcamento_id = self.tabela_historico.item(row, 0).text()
+        dados = self.historico_manager.carregar_orcamento(orcamento_id)
+        
+        if dados:
+            detalhes = dados.get('dados', {})
+            texto = f"=== ORÇAMENTO ===\n"
+            texto += f"Cliente: {dados.get('cliente', '')}\n"
+            texto += f"Data: {dados.get('data', '')}\n"
+            texto += f"ID: {dados.get('id', '')}\n"
+            texto += "\n--- DADOS DO GALPÃO ---\n"
+            texto += f"Medida: {detalhes.get('D2', '')}\n"
+            texto += f"Área: {detalhes.get('D3', 0):.2f} m²\n"
+            texto += f"Telha: {detalhes.get('C15', '')}\n"
+            texto += f"Cobertura: {detalhes.get('C16', '')}\n"
+            texto += "\n--- CUSTOS ---\n"
+            texto += f"Custo Cobertura: {self.format_currency(detalhes.get('custo_cobertura', 0))}\n"
+            texto += f"Custo Estrutura: {self.format_currency(detalhes.get('custo_estrutura', 0))}\n"
+            texto += f"Custo Complementos: {self.format_currency(detalhes.get('custo_complementos', 0))}\n"
+            texto += f"Custo Projeto: {self.format_currency(detalhes.get('custo_projeto', 0))}\n"
+            texto += f"Frete: {self.format_currency(detalhes.get('frete', 0))}\n"
+            texto += f"VALOR TOTAL: {self.format_currency(detalhes.get('valor_venda', 0))}\n"
+            
+            self.text_detalhes.setText(texto)
+
+    def visualizar_orcamento_historico(self):
+        """Carrega o orçamento selecionado para visualização"""
+        row = self.tabela_historico.currentRow()
+        if row < 0:
+            QMessageBox.warning(self, "Aviso", "Selecione um orçamento para visualizar.")
+            return
+        
+        orcamento_id = self.tabela_historico.item(row, 0).text()
+        dados = self.historico_manager.carregar_orcamento(orcamento_id)
+        
+        if dados:
+            # Mostra os dados na aba de resultados
+            self.texto_resultados.setText("=== ORÇAMENTO CARREGADO DO HISTÓRICO ===\n\n")
+            self.texto_resultados.append(f"Cliente: {dados.get('cliente', '')}")
+            self.texto_resultados.append(f"Data: {dados.get('data', '')}")
+            self.texto_resultados.append("\n--- DADOS DO GALPÃO ---")
+            detalhes = dados.get('dados', {})
+            self.texto_resultados.append(f"Medida: {detalhes.get('D2', '')}")
+            self.texto_resultados.append(f"Área: {detalhes.get('D3', 0):.2f} m²")
+            self.texto_resultados.append(f"Telha: {detalhes.get('C15', '')}")
+            self.texto_resultados.append(f"Cobertura: {detalhes.get('C16', '')}")
+            self.texto_resultados.append("\n--- CUSTOS ---")
+            self.texto_resultados.append(f"Custo Cobertura: {self.format_currency(detalhes.get('custo_cobertura', 0))}")
+            self.texto_resultados.append(f"Custo Estrutura: {self.format_currency(detalhes.get('custo_estrutura', 0))}")
+            self.texto_resultados.append(f"Custo Complementos: {self.format_currency(detalhes.get('custo_complementos', 0))}")
+            self.texto_resultados.append(f"Custo Projeto: {self.format_currency(detalhes.get('custo_projeto', 0))}")
+            self.texto_resultados.append(f"Frete: {self.format_currency(detalhes.get('frete', 0))}")
+            self.texto_resultados.append(f"VALOR TOTAL: {self.format_currency(detalhes.get('valor_venda', 0))}")
+            
+            self.tabs.setCurrentIndex(2)  # Vai para a aba de resultados
+            QMessageBox.information(self, "Sucesso", "Orçamento carregado com sucesso!")
+
+    def exportar_pdf_historico(self):
+        """Exporta o orçamento selecionado para PDF"""
+        row = self.tabela_historico.currentRow()
+        if row < 0:
+            QMessageBox.warning(self, "Aviso", "Selecione um orçamento para exportar.")
+            return
+        
+        orcamento_id = self.tabela_historico.item(row, 0).text()
+        dados = self.historico_manager.carregar_orcamento(orcamento_id)
+        
+        if dados:
+            # Cria uma calculadora temporária
+            from calculator import OrcamentoCalculator
+            from export_manager import ExportManager
+            
+            calc = OrcamentoCalculator()
+            for key, value in dados.get('dados', {}).items():
+                if hasattr(calc, 'set_input_value'):
+                    calc.set_input_value('ENTRADA', key, value)
+            
+            # Pede onde salvar
+            from PyQt5.QtWidgets import QFileDialog
+            from datetime import datetime
+            
+            nome_padrao = f"orcamento_{dados.get('id', '')}.pdf"
+            arquivo, _ = QFileDialog.getSaveFileName(
+                self,
+                "Salvar PDF",
+                nome_padrao,
+                "PDF Files (*.pdf)"
+            )
+            
+            if arquivo:
+                if not arquivo.lower().endswith('.pdf'):
+                    arquivo += '.pdf'
+                
+                exporter = ExportManager(calc)
+                success = exporter.export_to_pdf(arquivo)
+                
+                if success:
+                    QMessageBox.information(self, "Sucesso", f"PDF salvo com sucesso em:\n{arquivo}")
+
+    def excluir_orcamento_historico(self):
+        """Exclui o orçamento selecionado"""
+        row = self.tabela_historico.currentRow()
+        if row < 0:
+            QMessageBox.warning(self, "Aviso", "Selecione um orçamento para excluir.")
+            return
+        
+        orcamento_id = self.tabela_historico.item(row, 0).text()
+        dados = self.historico_manager.carregar_orcamento(orcamento_id)
+        
+        if dados:
+            resposta = QMessageBox.question(
+                self,
+                "Confirmar Exclusão",
+                f"Tem certeza que deseja excluir o orçamento de {dados.get('cliente', '')}?",
+                QMessageBox.Yes | QMessageBox.No
+            )
+            
+            if resposta == QMessageBox.Yes:
+                self.historico_manager.excluir_orcamento(orcamento_id)
+                self.atualizar_historico()
+                QMessageBox.information(self, "Sucesso", "Orçamento excluído com sucesso!")
+            
     def create_banco_dados_tab(self):
         """Cria aba para editar o banco de dados de materiais"""
         widget = QWidget()
@@ -544,7 +777,6 @@ class OrcamentoApp(QMainWindow):
                 'C15': self.combo_telha.currentText(),
                 'C16': self.combo_cobertura.currentText(),
                 'C11': self.combo_fechamento.currentText(),
-                'C12': self.combo_porta.currentText(),
                 'C13': self.combo_janela.currentText(),
                 'C14': self.combo_placas.currentText(),
                 'C17': self.combo_platibanda.currentText(),
@@ -578,7 +810,33 @@ class OrcamentoApp(QMainWindow):
             # Muda para aba de resultados
             self.tabs.setCurrentIndex(2)
             
-            self.statusBar().showMessage('Orçamento calculado com sucesso!')
+            # Após calcular, salva no histórico
+            if self.calculator:
+                orcamento = self.calculator.get_orcamento_final()
+                entrada = self.calculator.results['ENTRADA']
+                
+                # Prepara dados para salvar
+                dados_para_salvar = {
+                    'cliente': entrada.get('C9', ''),
+                    'D2': entrada.get('D2', ''),
+                    'D3': entrada.get('D3', 0),
+                    'C15': entrada.get('C15', ''),
+                    'C16': entrada.get('C16', ''),
+                    'custo_cobertura': orcamento.get('custo_cobertura', 0),
+                    'custo_estrutura': orcamento.get('custo_estrutura', 0),
+                    'custo_complementos': orcamento.get('custo_complementos', 0),
+                    'custo_projeto': orcamento.get('custo_projeto', 0),
+                    'frete': orcamento.get('frete', 0),
+                    'custo_total_com_frete': orcamento.get('custo_total_com_frete', 0),
+                    'valor_venda': orcamento.get('valor_venda', 0),
+                    'com_nota': orcamento.get('com_nota', False)
+                }
+                
+                from historico_manager import HistoricoManager
+                historico = HistoricoManager()
+                historico.salvar_orcamento(dados_para_salvar, entrada.get('C9', ''))
+                
+                self.statusBar().showMessage('Orçamento calculado e salvo no histórico com sucesso!')
             
         except Exception as e:
             QMessageBox.critical(self, "Erro", f"Erro ao calcular orçamento: {str(e)}")
@@ -774,7 +1032,6 @@ class OrcamentoApp(QMainWindow):
             self.combo_telha.setCurrentIndex(0)
             self.combo_cobertura.setCurrentIndex(1)
             self.combo_fechamento.setCurrentIndex(0)
-            self.combo_porta.setCurrentIndex(0)
             self.combo_janela.setCurrentIndex(0)
             self.combo_placas.setCurrentIndex(0)
             self.combo_platibanda.setCurrentIndex(0)
