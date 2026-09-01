@@ -1,0 +1,20 @@
+{
+  "id": "20260901_143308",
+  "data": "01/09/2026 14:33:08",
+  "cliente": "aslkfnjliASHNFLIAJSF",
+  "dados": {
+    "cliente": "aslkfnjliASHNFLIAJSF",
+    "D2": "11.0x11.0",
+    "D3": 121.0,
+    "C15": "TELHA SIMPLES",
+    "C16": "DUAS ÁGUAS",
+    "custo_cobertura": 12874.26,
+    "custo_estrutura": 19222.783666666666,
+    "custo_complementos": 0,
+    "custo_projeto": 1815.0,
+    "frete": 0,
+    "custo_total_com_frete": 0,
+    "valor_venda": 66009.08733333333,
+    "com_nota": false
+  }
+}

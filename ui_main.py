@@ -1,18 +1,24 @@
 from datetime import datetime
 import os
 import sys
-from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
-                             QHBoxLayout, QTabWidget, QGroupBox, QLabel, 
-                             QLineEdit, QPushButton, QTextEdit, QComboBox,
-                             QGridLayout, QScrollArea, QMessageBox, QFrame,
-                             QTableWidget, QTableWidgetItem, QHeaderView)
+from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QBoxLayout, 
+                             QTableWidget, QTableWidgetItem, QHeaderView, 
+                             QLabel, QLineEdit, QComboBox, QPushButton, 
+                             QVBoxLayout, QGridLayout, QGroupBox, QScrollArea, 
+                             QHBoxLayout, QMessageBox, QTabWidget, QTextEdit, QFrame)
 from PyQt5.QtCore import Qt
+from PyQt5.QtCore import QRegularExpression
 from PyQt5.QtGui import QFont
 
 class OrcamentoApp(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.calculator = None
+        
+        # Inicializa o calculador como None para evitar erros de atributo
+        self.calculator = None 
+        
+        # Aumenta a fonte de TODO o sistema
+        self.setStyleSheet("QWidget { font-size: 10pt; }") 
         self.initUI()
         
     def format_currency(self, value):
@@ -42,7 +48,7 @@ class OrcamentoApp(QMainWindow):
         self.tabs.addTab(self.tab_orcamento, "Orçamento Final")
         self.tabs.addTab(self.tab_historico, "Histórico")
         
-        self.setCentralWidget(self.tabs)
+        self.setCentralWidget(self.tabs)    
         
     def create_entrada_tab(self):
         widget = QWidget()
@@ -94,6 +100,10 @@ class OrcamentoApp(QMainWindow):
                     entry.setPlaceholderText('Ex: 5')
                 elif key == 'telefone':
                     entry.setPlaceholderText('(47) 99999-9999')
+                    entry.setMaxLength(15)
+                    # Apenas conecta a formatação (não precisa de validador extra)
+                    entry.textChanged.connect(self.formatar_telefone)
+                    
                 self.entries[key] = entry
                 layout_basico.addWidget(entry, row, 1)
         
@@ -163,7 +173,7 @@ class OrcamentoApp(QMainWindow):
         self.combo_vigas.addItems(['NÃO', 'SIM'])
         layout_espec.addWidget(self.combo_vigas, 9, 1)
         
-        layout_espec.addWidget(QLabel("Portão:"), 10, 0)
+        layout_espec.addWidget(QLabel("Portão:"), 10, 0) # Apenas Portão aqui (Porta já removido)
         self.combo_portao = QComboBox()
         self.combo_portao.addItems(['NÃO', 'SIM'])
         layout_espec.addWidget(self.combo_portao, 10, 1)
@@ -225,6 +235,24 @@ class OrcamentoApp(QMainWindow):
         
         widget.setLayout(layout)
         return widget
+    
+    def formatar_telefone(self, texto):
+        # Remove tudo que não for número
+        numeros = ''.join(filter(str.isdigit, texto))
+        
+        # Aplica a máscara progressiva
+        if len(numeros) <= 2:
+            texto_formatado = numeros
+        elif len(numeros) <= 6: # (47) 9919
+            texto_formatado = f"({numeros[:2]}) {numeros[2:]}"
+        elif len(numeros) <= 10: # (47) 99191-090
+            texto_formatado = f"({numeros[:2]}) {numeros[2:6]}-{numeros[6:]}"
+        else: # (47) 99191-0909
+            texto_formatado = f"({numeros[:2]}) {numeros[2:7]}-{numeros[7:]}"
+        
+        # Evita loop infinito (se a string já está formatada, não altera)
+        if texto != texto_formatado:
+            self.entries['telefone'].setText(texto_formatado)
         
     def toggle_grupo_portao(self, texto):
         """Mostra ou oculta o grupo de dimensões do portão"""
