@@ -5,7 +5,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('logo_empresa.png', '.')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
