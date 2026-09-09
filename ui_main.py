@@ -43,7 +43,7 @@ class OrcamentoApp(QMainWindow):
         self.tab_historico = self.create_historico_tab()
         
         self.tabs.addTab(self.tab_entrada, "Dados de Entrada")
-        self.tabs.addTab(self.tab_banco_dados, "Banco de Dados")
+        self.tabs.addTab(self.tab_banco_dados, "Materiais e Preços")
         self.tabs.addTab(self.tab_resultados, "Resultados Detalhados")
         self.tabs.addTab(self.tab_orcamento, "Orçamento Final")
         self.tabs.addTab(self.tab_historico, "Histórico")
@@ -499,7 +499,7 @@ class OrcamentoApp(QMainWindow):
         layout = QVBoxLayout()
         
         # Título
-        title = QLabel("BANCO DE DADOS - PREÇOS DE MATERIAIS")
+        title = QLabel("MATERIAIS E PREÇOS")
         title.setStyleSheet("font-weight: bold; font-size: 16px; color: #2E86AB;")
         title.setAlignment(Qt.AlignCenter)
         layout.addWidget(title)
