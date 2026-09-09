@@ -635,7 +635,7 @@ class OrcamentoApp(QMainWindow):
                 self.label_custo_concreto.setText(f"Custo do concreto: {self.format_currency(custo_concreto)}/m³")
                 
                 QMessageBox.information(self, "Sucesso", 
-                                      f"Banco de dados atualizado com sucesso!\n"
+                                      f"Materiais e preço atualizado com sucesso!\n"
                                       f"Novo custo do concreto: {self.format_currency(custo_concreto)}/m³")
                 
         except Exception as e:
