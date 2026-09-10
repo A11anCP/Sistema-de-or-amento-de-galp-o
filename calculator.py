@@ -234,36 +234,27 @@ class OrcamentoCalculator:
         cobertura['C10'] = lado
         cobertura['C11'] = medida_inclinacao
         
-        # CÁLCULO DE TESOURAS
-        # Perímetro da tesoura (conforme Excel C14)
+        # ====CÁLCULO DE TESOURAS====
+            # Perímetro da tesoura 
         perimetro_tesoura = cobertura['B5'] + cobertura['C11'] * 2
-        
-        # Quantidade de perfis por tesoura (conforme Excel C15)
+            # Quantidade de perfis por tesoura 
         qntd_perfil_por_tesoura = perimetro_tesoura / 6
-        
-        # Quantidade de perfis externos (conforme Excel C16)
+            # Quantidade de perfis externos 
         qntd_perfil_externo = math.ceil(qntd_perfil_por_tesoura)
-        
-        # Perfis conforme Excel
+            # Perfis conforme Excel
         perfil_externo = 'PERFIL U 75mm 2,00'
         perfil_interno = 'PERFIL U 68mm 2,00'
-        
-        # Valor dos perfis (conforme Excel C18 e C21)
+            # Valor dos perfis 
         valor_perfil_externo = self.get_material_value(perfil_externo)
         valor_perfil_interno = self.get_material_value(perfil_interno)
-        
-        # Quantidade de perfis internos (conforme Excel C19)
+            # Quantidade de perfis internos 
         qntd_perfil_interno = qntd_perfil_externo + 1
-        
-        # Custo por tesoura (conforme Excel C23)
+            # Custo por tesoura 
         custo_por_tesoura = (qntd_perfil_externo * valor_perfil_externo) + (qntd_perfil_interno * valor_perfil_interno)
-        
-        # Quantidade de tesouras (conforme Excel C24)
+            # Quantidade de tesouras 
         qntd_tesouras = math.floor((cobertura['D5'] / 5) + 1)
-        
-        # Valor total das tesouras (conforme Excel C25)
+            # Valor total das tesouras 
         valor_total_tesouras = custo_por_tesoura * qntd_tesouras
-        
         cobertura['C24'] = qntd_tesouras
         cobertura['C25'] = valor_total_tesouras
         

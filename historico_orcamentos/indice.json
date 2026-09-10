@@ -5,5 +5,12 @@
     "cliente": "aslkfnjliASHNFLIAJSF",
     "arquivo": "orcamento_20260901_143308.json",
     "valor_total": 66009.08733333333
+  },
+  {
+    "id": "20260909_233650",
+    "data": "09/09/2026 23:36:50",
+    "cliente": "Allan Prust",
+    "arquivo": "orcamento_20260909_233650.json",
+    "valor_total": 61498.187333333335
   }
 ]

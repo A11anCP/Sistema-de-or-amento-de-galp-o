@@ -1,0 +1,20 @@
+{
+  "id": "20260909_234931",
+  "data": "09/09/2026 23:49:31",
+  "cliente": "João",
+  "dados": {
+    "cliente": "João",
+    "D2": "12.0x11.0",
+    "D3": 132.0,
+    "C15": "TELHA SIMPLES",
+    "C16": "DUAS ÁGUAS",
+    "custo_cobertura": 13800.200000000003,
+    "custo_estrutura": 18106.681666666667,
+    "custo_complementos": 0,
+    "custo_projeto": 0,
+    "frete": 0,
+    "custo_total_com_frete": 0,
+    "valor_venda": 81634.23375,
+    "com_nota": true
+  }
+}

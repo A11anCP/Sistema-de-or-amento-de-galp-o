@@ -38,10 +38,6 @@ class ExportManager:
             pdf = FPDF()
             pdf.add_page()
             
-            # ====================================================
-            # ADICIONA A LOGO DA EMPRESA (Canto superior direito)
-            # ====================================================
-            # Tenta encontrar a logo em diferentes locais
             logo_paths = [
                 "logo_empresa.png",
                 "imagens/logo_empresa.png",
@@ -58,7 +54,6 @@ class ExportManager:
             
             if logo_encontrada:
                 try:
-                    # Posiciona a logo no canto superior direito
                     # x = 170 (direita), y = 10 (topo), largura = 30mm, altura = 30mm
                     pdf.image(logo_encontrada, x=160, y=5, w=45)
                     print(f"Logo carregada de: {logo_encontrada}")
