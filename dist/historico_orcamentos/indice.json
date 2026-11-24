@@ -19,5 +19,19 @@
     "cliente": "Maurício",
     "arquivo": "orcamento_20260909_235018.json",
     "valor_total": 80868.50733333334
+  },
+  {
+    "id": "20260910_140540",
+    "data": "10/09/2026 14:05:40",
+    "cliente": "Allan Prust",
+    "arquivo": "orcamento_20260910_140540.json",
+    "valor_total": 87253.45575000001
+  },
+  {
+    "id": "20260910_140743",
+    "data": "10/09/2026 14:07:43",
+    "cliente": "Allan Prust",
+    "arquivo": "orcamento_20260910_140743.json",
+    "valor_total": 77558.62733333334
   }
 ]
