@@ -105,12 +105,11 @@ class ExportManager:
             
             pdf.set_font("Arial", '', 11)
             itens = [
-                (self._remover_acentos("COBERTURA"), orcamento.get('custo_cobertura', 0)),
-                (self._remover_acentos("ESTRUTURA"), orcamento.get('custo_estrutura', 0)),
+                (self._remover_acentos("COBERTURA"), orcamento.get('custo_cobertura', 0) * 2),
+                (self._remover_acentos("ESTRUTURA"), orcamento.get('custo_estrutura', 0) * 2),
                 (self._remover_acentos("COMPLEMENTOS"), orcamento.get('custo_complementos', 0)),
                 (self._remover_acentos("PROJETO"), orcamento.get('custo_projeto', 0)),
                 (self._remover_acentos("FRETE"), orcamento.get('frete', 0)),
-                (self._remover_acentos("CUSTO TOTAL + FRETE"), orcamento.get('custo_total_com_frete', 0)),
                 (self._remover_acentos("VALOR TOTAL DO ORCAMENTO"), orcamento.get('valor_venda', 0))
             ]
             
