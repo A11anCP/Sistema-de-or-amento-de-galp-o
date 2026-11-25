@@ -18,7 +18,7 @@ class OrcamentoApp(QMainWindow):
         self.calculator = None 
         
         # Aumenta a fonte de TODO o sistema
-        self.setStyleSheet("QWidget { font-size: 10pt; }") 
+        self.setStyleSheet("QWidget { font-size: 11pt; }") 
         self.initUI()
         
     def format_currency(self, value):
