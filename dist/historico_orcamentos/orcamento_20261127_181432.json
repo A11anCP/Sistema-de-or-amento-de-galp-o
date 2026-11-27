@@ -1,20 +1,20 @@
 {
-  "id": "20261127_151646",
-  "data": "27/11/2026 15:16:46",
-  "cliente": "Allan Prust",
+  "id": "20261127_181432",
+  "data": "27/11/2026 18:14:32",
+  "cliente": "ALLAN",
   "dados": {
-    "cliente": "Allan Prust",
+    "cliente": "ALLAN",
     "D2": "10.0x10.0",
     "D3": 100.0,
     "C15": "TELHA SIMPLES",
     "C16": "DUAS ÁGUAS",
     "custo_cobertura": 10776.31,
     "custo_estrutura": 19222.783666666666,
-    "custo_complementos": 26400.0,
+    "custo_complementos": 3200.0,
     "custo_projeto": 1500.0,
-    "frete": 2016,
+    "frete": 0,
     "custo_total_com_frete": 0,
-    "valor_venda": 133121.46075,
-    "com_nota": true
+    "valor_venda": 67898.18733333334,
+    "com_nota": false
   }
 }
