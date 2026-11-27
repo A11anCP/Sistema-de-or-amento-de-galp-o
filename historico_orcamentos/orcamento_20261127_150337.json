@@ -1,0 +1,20 @@
+{
+  "id": "20261127_150337",
+  "data": "27/11/2026 15:03:37",
+  "cliente": "allan",
+  "dados": {
+    "cliente": "allan",
+    "D2": "12.0x12.0",
+    "D3": 144.0,
+    "C15": "TELHA SIMPLES",
+    "C16": "DUAS ÁGUAS",
+    "custo_cobertura": 14563.65,
+    "custo_estrutura": 24722.625333333333,
+    "custo_complementos": 3840.0,
+    "custo_projeto": 2160.0,
+    "frete": 0,
+    "custo_total_com_frete": 0,
+    "valor_venda": 88412.55066666666,
+    "com_nota": false
+  }
+}

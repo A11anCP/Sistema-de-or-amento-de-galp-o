@@ -26,5 +26,33 @@
     "cliente": "Allan Prust",
     "arquivo": "orcamento_20261124_183536.json",
     "valor_total": 61498.187333333335
+  },
+  {
+    "id": "20261127_150337",
+    "data": "27/11/2026 15:03:37",
+    "cliente": "allan",
+    "arquivo": "orcamento_20261127_150337.json",
+    "valor_total": 88412.55066666666
+  },
+  {
+    "id": "20261127_150401",
+    "data": "27/11/2026 15:04:01",
+    "cliente": "allan",
+    "arquivo": "orcamento_20261127_150401.json",
+    "valor_total": 92444.55066666666
+  },
+  {
+    "id": "20261127_150622",
+    "data": "27/11/2026 15:06:22",
+    "cliente": "allan",
+    "arquivo": "orcamento_20261127_150622.json",
+    "valor_total": 73764.86733333333
+  },
+  {
+    "id": "20261127_150631",
+    "data": "27/11/2026 15:06:31",
+    "cliente": "allan",
+    "arquivo": "orcamento_20261127_150631.json",
+    "valor_total": 69732.86733333333
   }
 ]
