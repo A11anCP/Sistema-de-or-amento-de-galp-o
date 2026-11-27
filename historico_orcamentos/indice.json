@@ -54,5 +54,40 @@
     "cliente": "allan",
     "arquivo": "orcamento_20261127_150631.json",
     "valor_total": 69732.86733333333
+  },
+  {
+    "id": "20261127_162334",
+    "data": "27/11/2026 16:23:34",
+    "cliente": "allan",
+    "arquivo": "orcamento_20261127_162334.json",
+    "valor_total": 61498.187333333335
+  },
+  {
+    "id": "20261127_163301",
+    "data": "27/11/2026 16:33:01",
+    "cliente": "",
+    "arquivo": "orcamento_20261127_163301.json",
+    "valor_total": 70248.18733333334
+  },
+  {
+    "id": "20261127_163313",
+    "data": "27/11/2026 16:33:13",
+    "cliente": "",
+    "arquivo": "orcamento_20261127_163313.json",
+    "valor_total": 76648.18733333334
+  },
+  {
+    "id": "20261127_165937",
+    "data": "27/11/2026 16:59:37",
+    "cliente": "allan",
+    "arquivo": "orcamento_20261127_165937.json",
+    "valor_total": 129448.18733333334
+  },
+  {
+    "id": "20261127_170045",
+    "data": "27/11/2026 17:00:45",
+    "cliente": "allan",
+    "arquivo": "orcamento_20261127_170045.json",
+    "valor_total": 131464.18733333334
   }
 ]

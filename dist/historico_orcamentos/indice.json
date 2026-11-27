@@ -61,5 +61,12 @@
     "cliente": "Allan Prust",
     "arquivo": "orcamento_20261127_151646.json",
     "valor_total": 133121.46075
+  },
+  {
+    "id": "20261127_161247",
+    "data": "27/11/2026 16:12:47",
+    "cliente": "allan",
+    "arquivo": "orcamento_20261127_161247.json",
+    "valor_total": 61498.187333333335
   }
 ]

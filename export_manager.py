@@ -19,175 +19,54 @@ class ExportManager:
         return texto
         
     def export_to_pdf(self, filename):
+        """Exporta o orçamento para PDF"""
         try:
-            # GARANTE QUE O DIRETÓRIO EXISTE
-            diretorio = os.path.dirname(filename)
-            if diretorio and not os.path.exists(diretorio):
-                os.makedirs(diretorio)
-            
-            # SE O ARQUIVO EXISTIR, TENTA APAGAR
-            if os.path.exists(filename):
-                try:
-                    os.remove(filename)
-                    print(f"Arquivo antigo removido: {filename}")
-                except PermissionError:
-                    base, ext = os.path.splitext(filename)
-                    filename = f"{base}_novo{ext}"
-                    print(f"Usando nome alternativo: {filename}")
-            
-            pdf = FPDF()
-            pdf.add_page()
-            
-            logo_paths = [
-                "logo_empresa.png",
-                "imagens/logo_empresa.png",
-                "../logo_empresa.png",
-                os.path.join(os.path.dirname(__file__), "logo_empresa.png"),
-                os.path.join(os.path.dirname(__file__), "imagens", "logo_empresa.png"),
-            ]
-            
-            logo_encontrada = None
-            for path in logo_paths:
-                if os.path.exists(path):
-                    logo_encontrada = path
-                    break
-            
-            if logo_encontrada:
-                try:
-                    # x = 170 (direita), y = 10 (topo), largura = 30mm, altura = 30mm
-                    pdf.image(logo_encontrada, x=160, y=5, w=45)
-                    print(f"Logo carregada de: {logo_encontrada}")
-                except Exception as e:
-                    print(f"Não foi possível carregar a logo: {e}")
-            else:
-                print("Logo não encontrada. Gerando PDF sem logo.")
-            
-            # LINHA SEPARADORA APÓS O CABEÇALHO
-            pdf.ln(15)
-            
-            # TÍTULO DO ORÇAMENTO
-            pdf.set_font("Arial", 'B', 16)
-            pdf.cell(0, 10, self._remover_acentos("ORCAMENTO - GALPAO PRE-MOLDADO"), 0, 1, 'C')
-            
-            pdf.set_font("Arial", '', 12)
-            
-            # DADOS DO CLIENTE
-            entrada = self.calculator.results['ENTRADA']
-            pdf.cell(0, 8, self._remover_acentos(f"Cliente: {entrada.get('C9', '')}"), 0, 1)
-            pdf.cell(0, 8, self._remover_acentos(f"Telefone: {entrada.get('TELEFONE', '')}"), 0, 1)
-            pdf.cell(0, 8, self._remover_acentos(f"Cidade: {entrada.get('C10', '')}"), 0, 1)
-            pdf.cell(0, 8, self._remover_acentos(f"Data: {datetime.now().strftime('%d/%m/%Y %H:%M')}"), 0, 1)
-            pdf.ln(5)
-            
-            # DADOS DO GALPAO
-            pdf.set_font("Arial", 'B', 12)
-            pdf.cell(0, 8, self._remover_acentos("DADOS DO GALPAO:"), 0, 1)
-            pdf.set_font("Arial", '', 12)
-            pdf.cell(0, 8, self._remover_acentos(f"Medida: {entrada.get('D2', '')}"), 0, 1)
-            pdf.cell(0, 8, self._remover_acentos(f"Area: {entrada.get('D3', 0):.2f} m2"), 0, 1)
-            pdf.cell(0, 8, self._remover_acentos(f"Telha: {entrada.get('C15', '')}"), 0, 1)
-            pdf.cell(0, 8, self._remover_acentos(f"Cobertura: {entrada.get('C16', '')}"), 0, 1)
-            pdf.cell(0, 8, self._remover_acentos(f"Com Nota: {entrada.get('COM_NOTA', 'NAO')}"), 0, 1)
-            pdf.ln(5)
-            
-            # RESUMO DO ORCAMENTO
-            orcamento = self.calculator.get_orcamento_final()
-            frete = self.calculator.results['FRETE']
-            
-            pdf.set_font("Arial", 'B', 14)
-            pdf.cell(0, 10, self._remover_acentos("RESUMO DO ORCAMENTO"), 0, 1, 'C')
-            pdf.ln(5)
-            
-            pdf.set_font("Arial", 'B', 12)
-            pdf.cell(120, 10, self._remover_acentos("ITEM"), 1)
-            pdf.cell(60, 10, self._remover_acentos("VALOR"), 1)
-            pdf.ln()
-            
-            pdf.set_font("Arial", '', 11)
-            itens = [
-                (self._remover_acentos("COBERTURA"), orcamento.get('custo_cobertura', 0) * 2),
-                (self._remover_acentos("ESTRUTURA"), orcamento.get('custo_estrutura', 0) * 2),
-                (self._remover_acentos("COMPLEMENTOS"), orcamento.get('custo_complementos', 0)),
-                (self._remover_acentos("PROJETO"), orcamento.get('custo_projeto', 0)),
-                (self._remover_acentos("FRETE"), orcamento.get('frete', 0)),
-                (self._remover_acentos("VALOR TOTAL DO ORCAMENTO"), orcamento.get('valor_venda', 0))
-            ]
-            
-            for item, valor in itens:
-                if "VALOR TOTAL" in item:
-                    pdf.set_font("Arial", 'B', 11)
-                    pdf.cell(120, 8, item, 1)
-                    pdf.cell(60, 8, self.format_currency(valor), 1)
-                    pdf.set_font("Arial", '', 11)
-                else:
-                    pdf.cell(120, 8, item, 1)
-                    pdf.cell(60, 8, self.format_currency(valor), 1)
-                pdf.ln()
-            
-            # OBSERVAÇÕES
-            pdf.ln(5)
-            pdf.set_font("Arial", 'I', 10)
+            from pdf_orcamento import gerar_pdf_orcamento
 
-            
-            if orcamento.get('com_nota', False):
-                pdf.cell(0, 6, self._remover_acentos("Inclui 12,5% para emissao de nota fiscal"), 0, 1)
-            
-            # CONDICOES COMERCIAIS
-            pdf.ln(10)
-            pdf.set_font("Arial", 'B', 12)
-            pdf.cell(0, 10, self._remover_acentos("CONDICOES COMERCIAIS:"), 0, 1)
-            pdf.set_font("Arial", '', 10)
-            
-            condicoes = [
-                self._remover_acentos("PAGAMENTO:"),
-                self._remover_acentos("50% DE ENTRADA NA ASSINATURA DO CONTRATO;"),
-                self._remover_acentos("25% NO INICIO DA OBRA;"),
-                self._remover_acentos("25% NA CONCLUSAO DA OBRA;"),
-                "",
-                self._remover_acentos("PRAZO:"),
-                self._remover_acentos("90 dias uteis apos a assinatura do contrato;"),
-                self._remover_acentos("Em caso de projeto, 90 dias apos a entrega do projeto;"),
-                "",
-                self._remover_acentos("NAO INCLUI:"),
-                self._remover_acentos("Sem piso, sem calha, sem fechamento e sem esquadrias;"),
-                self._remover_acentos("Agregados e cimento para fundacao por conta do contratante;"),
-                self._remover_acentos("Se a fundacao exceder 5 metros fica a custo do cliente;")
+            entrada = self.calculator.results['ENTRADA']
+            orc = self.calculator.get_orcamento_final()
+            fmt = self.format_currency
+
+            # Acréscimo da nota fiscal (se houver)
+            fator = 1.125 if orc.get('com_nota') else 1
+
+            def v(x):
+                return round(x * fator, 2)
+
+            # Monta os itens da tabela
+            itens = [
+                ("COBERTURA", v(orc.get('custo_cobertura', 0) * 2)),
+                ("ESTRUTURA", v(orc.get('custo_estrutura', 0) * 2)),
+                ("COMPLEMENTOS", v(orc.get('custo_complementos', 0) * 2)),
             ]
-            
-            for condicao in condicoes:
-                if condicao in [self._remover_acentos("PAGAMENTO:"), self._remover_acentos("PRAZO:"), self._remover_acentos("NAO INCLUI:")]:
-                    pdf.set_font("Arial", 'B', 10)
-                    pdf.cell(0, 6, condicao, 0, 1)
-                    pdf.set_font("Arial", '', 10)
-                else:
-                    pdf.cell(0, 6, condicao, 0, 1)
-            
-            # RODAPE
-            pdf.ln(15)
-            pdf.set_font("Arial", 'I', 8)
-            pdf.cell(0, 5, self._remover_acentos(f"Orcamento gerado em {datetime.now().strftime('%d/%m/%Y as %H:%M')} - Valido por 10 dias"), 0, 1, 'C')
-            
-            # SALVA O PDF
-            pdf.output(filename)
-            
-            print(f"PDF salvo com sucesso em: {os.path.abspath(filename)}")
+            if orc.get('custo_portao', 0) > 0:
+                itens.append(("PORTÃO", v(orc.get('custo_portao', 0))))
+            itens += [
+                ("PROJETO", v(orc.get('custo_projeto', 0))),
+                ("FRETE", v(orc.get('frete', 0))),
+            ]
+
+            total = sum(valor for _, valor in itens)
+
+            # Só agora chama a função, com tudo já calculado
+            gerar_pdf_orcamento(
+                filename=filename,
+                cliente=entrada.get('C9', ''),
+                telefone=entrada.get('TELEFONE', ''),
+                cidade=entrada.get('C10', ''),
+                data=datetime.now().strftime('%d/%m/%Y %H:%M'),
+                medida=entrada.get('D2', ''),
+                area=f"{float(entrada.get('D3', 0) or 0):.2f} m²",
+                telha=entrada.get('C15', ''),
+                cobertura=entrada.get('C16', ''),
+                com_nota=entrada.get('COM_NOTA', 'NÃO'),
+                itens=[(nome, fmt(valor)) for nome, valor in itens],
+                total=fmt(total),
+            )
             return True
-            
         except Exception as e:
-            print(f"ERRO AO EXPORTAR PDF: {str(e)}")
-            import traceback
-            traceback.print_exc()
-            
-            # TENTA SALVAR EM UM LOCAL ALTERNATIVO
-            try:
-                filename_alt = f"orcamento_alternativo_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-                print(f"Tentando salvar como: {filename_alt}")
-                pdf.output(filename_alt)
-                print(f"PDF salvo como: {filename_alt}")
-                return True
-            except Exception as e2:
-                print(f"Também falhou: {e2}")
-                return False
+            print(f"Erro ao exportar para PDF: {e}")
+            return False
         
     def _prepare_resumo_data(self):
         """Prepara dados para o resumo"""

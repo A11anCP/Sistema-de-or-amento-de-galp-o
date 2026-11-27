@@ -569,9 +569,9 @@ class OrcamentoCalculator:
         # 2. + custo_portao
         # 3. + custo_projeto
         custo_com_frete = custo_base + frete
-        valor_com_margem = custo_com_frete * 2  # Margem de 100%
+        valor_com_margem = custo_base * 2  # Margem de 100%
         valor_com_portao = valor_com_margem + custo_portao
-        valor_venda = valor_com_portao + custo_projeto
+        valor_venda = valor_com_margem + custo_portao + custo_projeto + frete
         
         # NOTA FISCAL: 12,5% (ATUALIZADO)
         com_nota = entrada.get('COM_NOTA', 'NÃO') == 'SIM'
