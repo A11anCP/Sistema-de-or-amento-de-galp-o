@@ -142,11 +142,6 @@ class OrcamentoApp(QMainWindow):
         self.combo_fechamento.addItems(['NÃO', 'SIM'])
         layout_espec.addWidget(self.combo_fechamento, 2, 1)
         
-        layout_espec.addWidget(QLabel("Janela:"), 4, 0)
-        self.combo_janela = QComboBox()
-        self.combo_janela.addItems(['NÃO', 'SIM'])
-        layout_espec.addWidget(self.combo_janela, 4, 1)
-        
         layout_espec.addWidget(QLabel("Placas:"), 5, 0)
         self.combo_placas = QComboBox()
         self.combo_placas.addItems(['NÃO', 'SIM'])
@@ -805,7 +800,6 @@ class OrcamentoApp(QMainWindow):
                 'C15': self.combo_telha.currentText(),
                 'C16': self.combo_cobertura.currentText(),
                 'C11': self.combo_fechamento.currentText(),
-                'C13': self.combo_janela.currentText(),
                 'C14': self.combo_placas.currentText(),
                 'C17': self.combo_platibanda.currentText(),
                 'C18': self.combo_projeto.currentText(),
@@ -1060,7 +1054,6 @@ class OrcamentoApp(QMainWindow):
             self.combo_telha.setCurrentIndex(0)
             self.combo_cobertura.setCurrentIndex(1)
             self.combo_fechamento.setCurrentIndex(0)
-            self.combo_janela.setCurrentIndex(0)
             self.combo_placas.setCurrentIndex(0)
             self.combo_platibanda.setCurrentIndex(0)
             self.combo_projeto.setCurrentIndex(1)

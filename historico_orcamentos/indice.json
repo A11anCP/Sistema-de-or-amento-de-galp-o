@@ -89,5 +89,12 @@
     "cliente": "allan",
     "arquivo": "orcamento_20261127_170045.json",
     "valor_total": 131464.18733333334
+  },
+  {
+    "id": "20261127_231529",
+    "data": "27/11/2026 23:15:29",
+    "cliente": "adadada",
+    "arquivo": "orcamento_20261127_231529.json",
+    "valor_total": 62945.407333333336
   }
 ]

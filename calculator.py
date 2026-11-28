@@ -198,7 +198,6 @@ class OrcamentoCalculator:
         # Opcionais conforme Excel
         entrada['C11'] = entrada.get('C11', 'NÃO')  # Fechamento
         entrada['C12'] = entrada.get('C12', 'NÃO')  # Porta
-        entrada['C13'] = entrada.get('C13', 'NÃO')  # Janela
         entrada['C14'] = entrada.get('C14', 'NÃO')  # Placas
         entrada['C17'] = entrada.get('C17', 'NÃO')  # Platibanda
         entrada['C18'] = entrada.get('C18', 'SIM')  # Projeto
