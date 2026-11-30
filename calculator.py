@@ -1,6 +1,14 @@
 import pandas as pd
 import re
 import math
+import json
+import os
+
+def _arquivo_precos():
+    base = os.getenv('APPDATA') or os.path.expanduser('~')
+    pasta = os.path.join(base, 'OrcamentoGalpao')
+    os.makedirs(pasta, exist_ok=True)
+    return os.path.join(pasta, 'precos.json')
 
 class OrcamentoCalculator:
     def __init__(self):
@@ -45,6 +53,8 @@ class OrcamentoCalculator:
         
         # Inicializa banco de dados com valores padrão do Excel
         self._initialize_banco_dados()
+
+        self.carregar_precos_salvos()
         
     def _initialize_banco_dados(self):
         """Inicializa o banco de dados com valores padrão incluindo medidas de compra"""
@@ -138,12 +148,51 @@ class OrcamentoCalculator:
     def get_banco_dados_completo(self):
         """Retorna o banco de dados completo com estrutura de dicionário"""
         return self.data['BANCO_DE_DADOS']
+
+    def carregar_precos_salvos(self):
+        """Lê os preços alterados pelo usuário (se existirem) e aplica sobre o padrão"""
+        banco = self.data['BANCO_DE_DADOS']
+        # guarda os preços padrão, para salvar depois só o que foi alterado
+        self._precos_padrao = {m: d['valor'] for m, d in banco.items()}
+        try:
+            caminho = _arquivo_precos()
+            if os.path.exists(caminho):
+                with open(caminho, 'r', encoding='utf-8') as f:
+                    salvos = json.load(f)
+                for material, valor in salvos.items():
+                    if material in banco:
+                        banco[material]['valor'] = float(valor)
+        except Exception as e:
+            print(f"Aviso: não foi possível carregar os preços salvos: {e}")
+
+    def salvar_precos(self):
+        """Grava em arquivo apenas os preços diferentes do padrão"""
+        try:
+            banco = self.data['BANCO_DE_DADOS']
+            padrao = getattr(self, '_precos_padrao', {})
+            alterados = {m: d['valor'] for m, d in banco.items()
+                         if d['valor'] != padrao.get(m)}
+            with open(_arquivo_precos(), 'w', encoding='utf-8') as f:
+                json.dump(alterados, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            print(f"Aviso: não foi possível salvar os preços: {e}")
+
+    @staticmethod
+    def apagar_precos_salvos():
+        """Remove o arquivo de preços (usado ao restaurar os valores padrão)"""
+        try:
+            caminho = _arquivo_precos()
+            if os.path.exists(caminho):
+                os.remove(caminho)
+        except Exception as e:
+            print(f"Aviso: não foi possível apagar os preços salvos: {e}")
         
     def update_banco_dados(self, updates):
         """Atualiza valores do banco de dados"""
         for material, valor in updates.items():
             if material in self.data['BANCO_DE_DADOS']:
                 self.data['BANCO_DE_DADOS'][material]['valor'] = valor
+        self.salvar_precos()
         
     def format_currency(self, value):
         """Formata valor para o padrão brasileiro R$ 10.000,00"""

@@ -96,5 +96,26 @@
     "cliente": "adadada",
     "arquivo": "orcamento_20261127_231529.json",
     "valor_total": 62945.407333333336
+  },
+  {
+    "id": "20261130_140246",
+    "data": "30/11/2026 14:02:46",
+    "cliente": "Alan",
+    "arquivo": "orcamento_20261130_140246.json",
+    "valor_total": 61498.187333333335
+  },
+  {
+    "id": "20261130_140322",
+    "data": "30/11/2026 14:03:22",
+    "cliente": "Alan",
+    "arquivo": "orcamento_20261130_140322.json",
+    "valor_total": 63506.98733333333
+  },
+  {
+    "id": "20261130_140334",
+    "data": "30/11/2026 14:03:34",
+    "cliente": "Alan",
+    "arquivo": "orcamento_20261130_140334.json",
+    "valor_total": 63506.98733333333
   }
 ]

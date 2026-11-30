@@ -644,6 +644,7 @@ class OrcamentoApp(QMainWindow):
         
         if resposta == QMessageBox.Yes:
             from calculator import OrcamentoCalculator
+            OrcamentoCalculator.apagar_precos_salvos()
             self.calculator = OrcamentoCalculator()
             self.carregar_banco_dados()
             QMessageBox.information(self, "Sucesso", "Valores padrão restaurados!")
