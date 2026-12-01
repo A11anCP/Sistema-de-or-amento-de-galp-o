@@ -424,46 +424,32 @@ class OrcamentoApp(QMainWindow):
             QMessageBox.information(self, "Sucesso", "Orçamento carregado com sucesso!")
 
     def exportar_pdf_historico(self):
-        """Exporta o orçamento selecionado para PDF"""
+        """Exporta o orçamento selecionado do histórico para PDF"""
         row = self.tabela_historico.currentRow()
         if row < 0:
             QMessageBox.warning(self, "Aviso", "Selecione um orçamento para exportar.")
             return
-        
+
         orcamento_id = self.tabela_historico.item(row, 0).text()
         dados = self.historico_manager.carregar_orcamento(orcamento_id)
-        
-        if dados:
-            # Cria uma calculadora temporária
-            from calculator import OrcamentoCalculator
-            from export_manager import ExportManager
-            
-            calc = OrcamentoCalculator()
-            for key, value in dados.get('dados', {}).items():
-                if hasattr(calc, 'set_input_value'):
-                    calc.set_input_value('ENTRADA', key, value)
-            
-            # Pede onde salvar
-            from PyQt5.QtWidgets import QFileDialog
-            from datetime import datetime
-            
-            nome_padrao = f"orcamento_{dados.get('id', '')}.pdf"
-            arquivo, _ = QFileDialog.getSaveFileName(
-                self,
-                "Salvar PDF",
-                nome_padrao,
-                "PDF Files (*.pdf)"
-            )
-            
-            if arquivo:
-                if not arquivo.lower().endswith('.pdf'):
-                    arquivo += '.pdf'
-                
-                exporter = ExportManager(calc)
-                success = exporter.export_to_pdf(arquivo)
-                
-                if success:
-                    QMessageBox.information(self, "Sucesso", f"PDF salvo com sucesso em:\n{arquivo}")
+        if not dados:
+            QMessageBox.warning(self, "Aviso", "Não foi possível carregar o orçamento selecionado.")
+            return
+
+        from PyQt5.QtWidgets import QFileDialog
+        nome_padrao = f"orcamento_{dados.get('id', '')}.pdf"
+        arquivo, _ = QFileDialog.getSaveFileName(self, "Salvar PDF", nome_padrao, "PDF Files (*.pdf)")
+        if not arquivo:
+            return
+        if not arquivo.lower().endswith('.pdf'):
+            arquivo += '.pdf'
+
+        try:
+            from pdf_orcamento import gerar_pdf_de_registro
+            gerar_pdf_de_registro(arquivo, dados)
+            QMessageBox.information(self, "Sucesso", f"PDF salvo com sucesso em:\n{arquivo}")
+        except Exception as e:
+            QMessageBox.critical(self, "Erro", f"Erro ao exportar o PDF:\n{e}")
 
     def excluir_orcamento_historico(self):
         """Exclui o orçamento selecionado"""
@@ -852,7 +838,10 @@ class OrcamentoApp(QMainWindow):
                     'frete': orcamento.get('frete', 0),
                     'custo_total_com_frete': orcamento.get('custo_total_com_frete', 0),
                     'valor_venda': orcamento.get('valor_venda', 0),
-                    'com_nota': orcamento.get('com_nota', False)
+                    'com_nota': orcamento.get('com_nota', False),
+                    'telefone': entrada.get('TELEFONE', ''),
+                    'cidade': entrada.get('C10', ''),
+                    'custo_portao': orcamento.get('custo_portao', 0),
                 }
                 
                 from historico_manager import HistoricoManager

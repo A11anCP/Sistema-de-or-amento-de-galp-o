@@ -176,7 +176,8 @@ def gerar_pdf_orcamento(filename, cliente, telefone, cidade, data, medida,
     _texto(pdf, MARGIN + col_item, y, col_valor - 4, 9, "VALOR", "B", 9, WHITE, "R")
     y += 9
 
-    altura_linha = 9
+    # com 6 ou mais itens (ex.: portão), as linhas ficam um pouco mais baixas para caber na página
+    altura_linha = 9 if len(itens) <= 5 else 8
     for i, (nome, valor) in enumerate(itens):
         if i % 2 == 0:
             pdf.set_fill_color(*WHITE)
@@ -264,3 +265,69 @@ def gerar_pdf_orcamento(filename, cliente, telefone, cidade, data, medida,
 
     pdf.output(filename)
     return True
+
+
+# ---------------------------------------------------------------------------
+# PDF a partir de um orçamento salvo no histórico (JSON), sem recalcular nada
+# ---------------------------------------------------------------------------
+def _moeda(valor):
+    """1234.5 -> 'R$ 1.234,50'"""
+    texto = f"{float(valor or 0):,.2f}"
+    return "R$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def gerar_pdf_de_registro(filename, registro):
+    """
+    Gera o PDF de um orçamento salvo no histórico.
+
+    registro: o dicionário carregado do JSON do histórico, no formato
+              {'id': ..., 'data': 'dd/mm/aaaa hh:mm:ss', 'cliente': ..., 'dados': {...}}
+    Usa os valores salvos (não recalcula), e a data original do orçamento.
+    """
+    d = registro.get("dados", {}) or {}
+    com_nota = bool(d.get("com_nota"))
+    fator = 1.125 if com_nota else 1
+
+    def v(x):
+        return round(float(x or 0) * fator, 2)
+
+    cobertura_v = v(float(d.get("custo_cobertura") or 0) * 2)
+    estrutura_v = v(float(d.get("custo_estrutura") or 0) * 2)
+    complementos_v = v(float(d.get("custo_complementos") or 0) * 2)
+    projeto_v = v(d.get("custo_projeto"))
+    frete_v = v(d.get("frete"))
+
+    if d.get("custo_portao") is not None:
+        portao_v = v(d.get("custo_portao"))
+    else:
+        # Orçamentos salvos antes de o portão ser gravado: o portão é o que sobra
+        # para fechar com o valor total que foi salvo.
+        resto = round(float(d.get("valor_venda") or 0)
+                      - (cobertura_v + estrutura_v + complementos_v + projeto_v + frete_v), 2)
+        portao_v = resto if resto > 0.01 else 0
+
+    itens = [("COBERTURA", cobertura_v),
+             ("ESTRUTURA", estrutura_v),
+             ("COMPLEMENTOS", complementos_v)]
+    if portao_v > 0:
+        itens.append(("PORTÃO", portao_v))
+    itens += [("PROJETO", projeto_v), ("FRETE", frete_v)]
+
+    total = sum(valor for _, valor in itens)
+
+    data = str(registro.get("data", ""))[:16]  # dd/mm/aaaa hh:mm (sem os segundos)
+
+    return gerar_pdf_orcamento(
+        filename=filename,
+        cliente=d.get("cliente") or registro.get("cliente", ""),
+        telefone=d.get("telefone", ""),
+        cidade=d.get("cidade", ""),
+        data=data,
+        medida=d.get("D2", ""),
+        area=f"{float(d.get('D3') or 0):.2f} m²",
+        telha=d.get("C15", ""),
+        cobertura=d.get("C16", ""),
+        com_nota="SIM" if com_nota else "NÃO",
+        itens=[(nome, _moeda(valor)) for nome, valor in itens],
+        total=_moeda(total),
+    )

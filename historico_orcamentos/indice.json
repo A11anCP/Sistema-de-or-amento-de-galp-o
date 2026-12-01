@@ -117,5 +117,12 @@
     "cliente": "Alan",
     "arquivo": "orcamento_20261130_140334.json",
     "valor_total": 63506.98733333333
+  },
+  {
+    "id": "20261201_141135",
+    "data": "01/12/2026 14:11:35",
+    "cliente": "Allan",
+    "arquivo": "orcamento_20261201_141135.json",
+    "valor_total": 61498.187333333335
   }
 ]

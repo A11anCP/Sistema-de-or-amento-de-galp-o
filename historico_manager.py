@@ -75,44 +75,16 @@ class HistoricoManager:
     def _salvar_pdf_auto(self, dados_orcamento, timestamp, nome_cliente):
         """Salva automaticamente uma cópia em PDF do orçamento"""
         try:
-            from export_manager import ExportManager
-            from calculator import OrcamentoCalculator
-            
-            # Cria uma calculadora temporária para exportar
-            calc = OrcamentoCalculator()
-            
-            # Preenche com os dados salvos
-            for key, value in dados_orcamento.items():
-                if hasattr(calc, 'set_input_value'):
-                    calc.set_input_value('ENTRADA', key, value)
-            
-            # Cria um mock de results
-            calc.results = {
-                'ENTRADA': dados_orcamento,
-                'COBERTURA': {},
-                'PILARES': {},
-                'CALICES': {},
-                'FECHAMENTOS': {},
-                'VIGAS': {},
-                'LAJE': {},
-                'PORTAO': {},
-                'FRETE': {},
-                'ORCAMENTO_FINAL': {
-                    'custo_cobertura': dados_orcamento.get('custo_cobertura', 0),
-                    'custo_estrutura': dados_orcamento.get('custo_estrutura', 0),
-                    'custo_complementos': dados_orcamento.get('custo_complementos', 0),
-                    'custo_projeto': dados_orcamento.get('custo_projeto', 0),
-                    'frete': dados_orcamento.get('frete', 0),
-                    'custo_total_com_frete': dados_orcamento.get('custo_total_com_frete', 0),
-                    'valor_venda': dados_orcamento.get('valor_venda', 0)
-                }
+            from pdf_orcamento import gerar_pdf_de_registro
+
+            registro = {
+                'id': timestamp,
+                'data': datetime.now().strftime('%d/%m/%Y %H:%M:%S'),
+                'cliente': nome_cliente,
+                'dados': dados_orcamento
             }
-            
-            exporter = ExportManager(calc)
-            nome_pdf = f"orcamento_{timestamp}.pdf"
-            caminho_pdf = os.path.join(self.pasta_historico, nome_pdf)
-            exporter.export_to_pdf(caminho_pdf)
-            
+            caminho_pdf = os.path.join(self.pasta_historico, f"orcamento_{timestamp}.pdf")
+            gerar_pdf_de_registro(caminho_pdf, registro)
         except Exception as e:
             print(f"Erro ao salvar PDF automático: {e}")
     
